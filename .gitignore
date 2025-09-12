@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.cjs
+
+# Testing
+coverage/
+
+# Next.js
+.next/
+out/
+.next-static/
+
+# Production
+build/
+
+# Misc
+.DS_Store
+*.log
+*.log.*
+*.tmp
+*.swp
+
+# Env files
+.env
+.env*.local
+
+# TypeScript
+*.tsbuildinfo
+
+# VSCode
+.vscode/
+
+# OS
+Thumbs.db
+
+# Yarn/NPM
+yarn.lock
+package-lock.json
+
+# Images generated
+public/**/*_large.webp
+public/**/*_medium.webp
+public/**/*_thumb.webp
