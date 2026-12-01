@@ -1073,19 +1073,30 @@ html.lenis body {
     margin-left: calc(var(--i) * clamp(0px, 10vw, 180px));
   }
 }
-@media (min-width: 900px) and (min-height: 760px) {
+@media (min-width: 1024px) and (min-height: 760px) {
   /* Room after the last folder so it can pin too (sticky stays inside its container). */
   .folder-stack::after {
     content: "";
     display: block;
     height: 28svh;
   }
+  /* Tops step by exactly one head height, so every earlier tab stays visible. */
   .folder {
     position: sticky;
-    top: min(calc(var(--header-h) + var(--i) * 52px), var(--fit-top, 100vh));
+    top: calc(var(--header-h) + var(--i) * 48px);
   }
+  .folder-head {
+    height: 48px;
+  }
+  /* Every face is exactly one slot tall: all folders end at the viewport bottom
+     and release together. The home demos are compact enough to fit at common
+     desktop sizes; on a short window the face scrolls instead of hiding content. */
   .folder-body {
-    min-height: calc(100svh - var(--header-h) - 52px - var(--i) * 52px);
+    height: calc(100svh - var(--header-h) - 48px - var(--i) * 48px);
+    padding-block: 24px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
   }
 }
 @media (max-width: 899px) {
@@ -1113,6 +1124,23 @@ html.lenis body {
 }
 
 /* ---------- Demos (shared) ---------- */
+/* Home-page folders use a tighter demo rhythm so each face fits its pinned slot. */
+.folder .demo {
+  gap: 12px;
+  padding: 16px;
+}
+.folder .led-rows {
+  gap: 6px;
+}
+.folder .cache-big {
+  font-size: clamp(2.4rem, 1.6rem + 2vw, 3.2rem);
+}
+.folder .step-chart {
+  height: 100px;
+}
+.folder .cache-note {
+  font-size: 14px;
+}
 .demo {
   position: relative;
   display: grid;
@@ -1932,6 +1960,40 @@ html.lenis body {
 }
 .telemetry strong {
   font-weight: 600;
+}
+/* Folder variant: one control row, compact matrices, tighter telemetry. */
+.cat-demo[data-variant="folder"] .loc-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cat-demo[data-variant="folder"] .loc-control {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+.cat-demo[data-variant="folder"] .matrix-card {
+  gap: 8px;
+  padding: 10px;
+}
+.cat-demo[data-variant="folder"] .matrix-card figcaption > span:last-child {
+  display: none;
+}
+.cat-demo[data-variant="folder"] .matrix-card strong {
+  font-size: 18px;
+}
+.cat-demo[data-variant="folder"] .matrix {
+  grid-template-columns: repeat(25, minmax(0, 1fr));
+}
+.cat-demo[data-variant="folder"] .cat-caption {
+  font-size: 14px;
+}
+.cat-demo[data-variant="folder"] .telemetry li {
+  padding-top: 8px;
+  font-size: 12.5px;
 }
 .telemetry span {
   color: var(--muted);

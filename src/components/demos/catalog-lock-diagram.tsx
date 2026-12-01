@@ -21,7 +21,7 @@ export function CatalogLockDiagram({ variant = "folder" }: { variant?: "folder" 
   const cells = Array.from({ length: CELLS }, (_, i) => i);
 
   return (
-    <div className="demo cat-demo" data-ui="catalog-lock-trace">
+    <div className="demo cat-demo" data-ui="catalog-lock-trace" data-variant={variant}>
       <div className="demo-head">
         <span className="demo-kicker">Catalog build matrix</span>
         <span className="demo-badge mono">{fmt(n)} child locations</span>
@@ -102,9 +102,9 @@ export function CatalogLockDiagram({ variant = "folder" }: { variant?: "folder" 
         <li data-s="hit">cache read</li>
       </ul>
       <p className="cat-caption">
-        Measured: every child-location request used to rebuild the catalog, about two minutes of work against a
-        60-second gateway limit, so the portal returned 504s. After the fix, a cold build for a 371-location account
-        took ~12 s in QA.
+        {variant === "full"
+          ? "Measured: every child-location request used to rebuild the catalog, about two minutes of work against a 60-second gateway limit, so the portal returned 504s. After the fix, a cold build for a 371-location account took ~12 s in QA."
+          : "Measured: each child-location request rebuilt the catalog (~2 min of work) against a 60 s gateway limit, so the portal returned 504s; after the fix a cold 371-location build took ~12 s in QA."}
       </p>
       <ul className="telemetry">
         <li>

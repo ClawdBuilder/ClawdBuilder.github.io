@@ -25,6 +25,9 @@ export function MotionProvider() {
         smoothWheel: true,
         anchors: { offset: -84 },
         autoRaf: false,
+        // A pinned folder face that overflows on a short window scrolls natively.
+        prevent: (node: HTMLElement) =>
+          node.classList?.contains("folder-body") && node.scrollHeight > node.clientHeight + 1,
       });
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(tick);
