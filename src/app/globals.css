@@ -1082,7 +1082,7 @@ html.lenis body {
   }
   .folder {
     position: sticky;
-    top: calc(var(--header-h) + var(--i) * 52px);
+    top: min(calc(var(--header-h) + var(--i) * 52px), var(--fit-top, 100vh));
   }
   .folder-body {
     min-height: calc(100svh - var(--header-h) - 52px - var(--i) * 52px);
