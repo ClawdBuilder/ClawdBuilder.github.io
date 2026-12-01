@@ -36,9 +36,11 @@ Thumbs.db
 
 # Yarn/NPM
 yarn.lock
-package-lock.json
 
 # Images generated
 public/**/*_large.webp
 public/**/*_medium.webp
 public/**/*_thumb.webp
+
+# Local review outputs
+.review/

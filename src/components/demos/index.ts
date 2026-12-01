@@ -1,0 +1,15 @@
+import type { DemoKind } from "@/lib/content";
+import { JigGateDemo } from "./jig-gate-demo";
+import { WorkflowDiagram } from "./workflow-diagram";
+import { CatalogLockDiagram } from "./catalog-lock-diagram";
+import { CacheReplayDemo } from "./cache-replay-demo";
+
+export const demos: Record<
+  DemoKind,
+  (props: { variant?: "folder" | "full" }) => React.ReactNode
+> = {
+  jig: JigGateDemo,
+  workflow: WorkflowDiagram,
+  catalog: CatalogLockDiagram,
+  cache: CacheReplayDemo,
+};
