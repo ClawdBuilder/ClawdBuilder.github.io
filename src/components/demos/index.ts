@@ -3,6 +3,7 @@ import { JigGateDemo } from "./jig-gate-demo";
 import { WorkflowDiagram } from "./workflow-diagram";
 import { CatalogLockDiagram } from "./catalog-lock-diagram";
 import { CacheReplayDemo } from "./cache-replay-demo";
+import { MusterTuiDemo } from "./muster-tui-demo";
 
 export const demos: Record<
   DemoKind,
@@ -12,4 +13,5 @@ export const demos: Record<
   workflow: WorkflowDiagram,
   catalog: CatalogLockDiagram,
   cache: CacheReplayDemo,
+  muster: MusterTuiDemo,
 };

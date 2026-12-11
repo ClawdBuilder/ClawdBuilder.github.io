@@ -40,10 +40,10 @@ export const hero = {
 };
 
 
-export type DemoKind = "jig" | "workflow" | "catalog" | "cache";
+export type DemoKind = "jig" | "workflow" | "catalog" | "cache" | "muster";
 
 export type CaseStudy = {
-  slug: "jig" | "event-workflows" | "catalog-scale" | "bedrock-agent";
+  slug: "jig" | "event-workflows" | "catalog-scale" | "bedrock-agent" | "muster";
   tab: string;
   strip: string;
   year: string;
@@ -338,6 +338,75 @@ export const systems: CaseStudy[] = [
       },
     ],
   },
+  {
+    slug: "muster",
+    tab: "Muster",
+    strip: "Fail-closed CLI & TUI · Open source",
+    year: "2026",
+    title: "Muster: Cross-Platform CLI Roll Call & Safe Updater",
+    heading: "Audit every tool on PATH without running an unknown binary.",
+    copy: "Designed and shipped a single-binary Rust CLI and Ratatui TUI (Windows, Linux and WSL) that scans PATH, attributes installs across 7 package managers (mise, npm, uv tool, cargo install, SDKMAN, nvm and rustup) plus a curated catalog for coding agents, and updates, holds or adopts binaries safely. Unidentified files are never executed, Go build metadata is read passively from disk, private package names never leave the machine, and tests run against deterministic virtual Windows and WSL fixtures.",
+    stack: ["Rust", "Ratatui", "Windows / Linux / WSL", "SHA-256", "Fake-OS Fixtures"],
+    demo: "muster",
+    lede: "A zero-setup terminal roll call that inventories every CLI program and coding agent on PATH, checks updates safely, and never executes an unidentified file.",
+    context: "Open source (MIT) · Personal project · 2026",
+    problem: [
+      "Modern developer machines scatter CLI binaries and coding agents across npm, cargo, uv, mise, nvm, SDKMAN, rustup, winget and hand-copied folders on PATH. Knowing what is installed, which manager owns it, what is shadowed and what is outdated turns into ad-hoc shell commands.",
+      "Naive updaters run --version on arbitrary executables found on PATH, leak internal package names to public registries, or overwrite binaries in place without a safe way back.",
+    ],
+    architecture: [
+      {
+        title: "Three-tier attribution without a bloated catalog",
+        text: "A ManagerAdapter seam reads the native records of 7 managers (mise, npm, uv tool, cargo install, SDKMAN, nvm/nvm-windows and rustup) once per scan, keeping the curated catalog small for coding agents, self-updating binaries and server-pinned tools like Concourse fly.",
+      },
+      {
+        title: "Fail-closed identification and passive binary inspection",
+        text: "A file on PATH is never executed unless matched by a manager's own records or a catalog entry plus corroborating evidence. For unknown Go binaries, Muster parses embedded Go build info directly from the file bytes without running it.",
+      },
+      {
+        title: "Reversible adoption, holds and verified self-update",
+        text: "Hand-copied programs can be adopted by winget or mise: Muster installs the managed copy, runs it by full path to verify it starts, and only then moves the old copy to a restore folder. Self-update verifies SHA256SUMS and smoke-tests the new binary before swapping.",
+      },
+      {
+        title: "Zero private-name leakage over the network",
+        text: "npm packages marked \"private\": true are never queried on the public registry, scoped packages query only their own registry, and unknown Go module paths never leave the machine. Offline mode disables all web requests.",
+      },
+      {
+        title: "Deterministic virtual-machine test harness",
+        text: "Every OS, filesystem, process and HTTP boundary sits behind a System trait. Integration and TUI tests run against made-up Windows and Linux-WSL machine fixtures with golden JSON snapshots — never touching the host machine or the network.",
+      },
+    ],
+    tradeoffs: [
+      {
+        title: "Never execute on name alone",
+        text: "A file whose filename matches a known tool without a second proof is marked \"likely\" and skipped. Coverage is traded for a hard rule against executing arbitrary files on PATH.",
+      },
+      {
+        title: "Delegate updates to the owner",
+        text: "Muster never fights a package manager by overwriting files itself. It surfaces the manager's exact update or uninstall command behind a confirmation gate and lets the owner perform the mutation.",
+      },
+      {
+        title: "Move aside before deleting",
+        text: "Removing or adopting a hand-copied binary moves it to a local restore folder so muster restore can put it back immediately if anything downstream breaks.",
+      },
+      {
+        title: "Never elevate privileges",
+        text: "Muster never requests sudo or administrator rights. On Windows, winget triggers standard UAC prompts itself; on Linux, privileged commands are shown as copyable hints.",
+      },
+    ],
+    impact: [
+      { figure: "7", text: "package manager adapters plus curated coding-agent catalog and winget adoption." },
+      { figure: "0", text: "untrusted binary executions or private package lookups over the network." },
+      { figure: "1", text: "static binary across Windows, Linux and WSL (MIT, zero setup)." },
+    ],
+    links: [
+      {
+        label: "muster",
+        href: "https://github.com/ClawdBuilder/muster",
+        note: "Single-binary Rust CLI & Ratatui TUI for auditing, updating and adopting PATH tools safely.",
+      },
+    ],
+  },
 ];
 
 export type ProofRow = {
@@ -356,6 +425,13 @@ export const proofRows: ProofRow[][] = [
       detail: "jig-next · jig-bedrock · jig-herdr",
       stack: "TypeScript, Node.js, MCP, OS Sandbox, OpenTelemetry",
       outcome: "Fail-closed floor · 3 teammates use parts",
+    },
+    {
+      year: "2026",
+      system: "Muster CLI & TUI",
+      detail: "github.com/ClawdBuilder/muster",
+      stack: "Rust, Ratatui, 7 manager adapters, fake-OS fixtures",
+      outcome: "Single static binary (Win/Linux/WSL) · 0 untrusted execs",
     },
     {
       year: "2026",

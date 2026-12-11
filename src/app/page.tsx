@@ -203,7 +203,7 @@ function Contact() {
             {person.githubLabel}
             <ArrowUpRight className="arrow-ne" aria-hidden="true" />
           </a>
-          <span className="contact-meta">jig-next · jig-bedrock · jig-herdr</span>
+          <span className="contact-meta">jig-next · jig-bedrock · jig-herdr · muster</span>
         </li>
         <li className="contact-row">
           <a className="contact-big" href={person.linkedin} target="_blank" rel="noopener">
@@ -254,7 +254,7 @@ export default function Home() {
             Selected <span className="tone">systems.</span>
           </h2>
           <p className="section-note">
-            Four production and open-source architectures — each with an interactive trace.
+            Five production and open-source architectures — each with an interactive trace.
           </p>
         </div>
         <StackedFolders>
