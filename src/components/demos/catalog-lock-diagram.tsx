@@ -113,7 +113,7 @@ export function CatalogLockDiagram({ variant = "folder" }: { variant?: "folder" 
         </li>
         <li>
           <strong>Zuora batch permits</strong>
-          <span>Exact per-batch leases + reaper</span>
+          <span>20→0 leaks fixed · 0 lost in prod</span>
         </li>
         <li>
           <strong>5-service auth</strong>

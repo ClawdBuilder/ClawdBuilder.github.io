@@ -212,7 +212,7 @@ export const systems: CaseStudy[] = [
     year: "2025–26",
     title: "Enterprise Catalog Scale, P1 Latency & Concurrency",
     heading: "Stopping 60-second timeouts across 1,600-location accounts.",
-    copy: "Collapsed N per-location catalog builds into 1 per parent account (up to 1,600 locations) using Redis/MongoDB family caching, Redisson distributed locks, bulk lookups and parallel loads. Also cut a P1 MongoDB query from ~60 s to 5–7 ms, fixed thread-permit leaks in a Zuora billing batch service, and closed cross-account 403 authorization gaps across 5 Spring Boot microservices.",
+    copy: "Collapsed N per-location catalog builds into 1 per parent account (up to 1,600 locations) using Redis/MongoDB family caching, Redisson distributed locks, bulk lookups and parallel loads. Also cut a P1 MongoDB query from ~60 s to 5–7 ms, fixed Zuora batch thread-permit leaks in production (pool draining 20→0 and ~40-min blocks down to 0 lost permits and 60 s bounded waits), and closed cross-account 403 authorization gaps across 5 Spring Boot microservices.",
     stack: ["Java", "Redis", "Redisson", "MongoDB", "Spring Boot", "Zuora"],
     demo: "catalog",
     lede: "Four performance and concurrency fixes in a billing and provisioning platform, each one removing a failure mode rather than tuning around it.",
@@ -220,7 +220,7 @@ export const systems: CaseStudy[] = [
       "Client production systems · Noduco Software for Vonage · 2025–26. Source code is confidential; diagrams are simplified.",
     problem: [
       "For enterprise accounts with up to 1,600 locations, the portal built a catalog once per location. The backend took about two minutes against a 60-second gateway limit, so users saw 504s.",
-      "Elsewhere, a P1 order query scanned whole collections with regex filters, a Zuora billing batch service leaked thread permits until its pool starved, and partner users hit cross-account 403s when ordering for child accounts.",
+      "Elsewhere, a P1 order query scanned whole collections with regex filters, a Zuora billing batch service leaked thread permits until its 20-thread pool starved to 0–1 (blocking batches up to ~40 minutes), and partner users hit cross-account 403s when ordering for child accounts.",
     ],
     architecture: [
       {
@@ -237,7 +237,7 @@ export const systems: CaseStudy[] = [
       },
       {
         title: "Exact per-batch permit leases",
-        text: "Zuora batch workers take permit leases released exactly once after all workers terminate, with bounded waits, a lease reaper and a rollback toggle.",
+        text: "Zuora batch workers take permit leases released exactly once after all workers terminate, with 60 s bounded parent waits, worker-side billing and catalog-cache completion before account-lock release, a lease reaper and a rollback toggle. Live in production at 20/20 permits (0 lost; 21/21 long batches cleaned up cleanly).",
       },
       {
         title: "Fail-closed authorization",
@@ -454,8 +454,8 @@ export const proofRows: ProofRow[][] = [
     {
       year: "2026",
       system: "Zuora batch concurrency fix",
-      stack: "Java, exact per-batch permit leases, lease reaper",
-      outcome: "Permit leaks fixed · passed QA",
+      stack: "Java, exact per-batch permit leases, worker-side post-steps, lease reaper",
+      outcome: "Live in prod · 20→0 leaks fixed, 0 lost permits (20/20 steady)",
     },
     {
       year: "2026",
@@ -575,7 +575,7 @@ export const expertise: { subtitle: string; cards: ExpertiseCard[] } = {
       proof: [
         { k: "N → 1", v: "parent catalog builds · up to 1,600 locations; ~12 s for 371 in QA" },
         { k: "~60 s → 5–7 ms", v: "P1 MongoDB query (QA)" },
-        { k: "Exact leases", v: "Zuora batch permit fix · passed QA" },
+        { k: "0 lost permits", v: "Zuora batch pool 20/20 steady in prod (was 20→0; ~40 min → 60 s wait)" },
       ],
       links: [{ label: "Read case study", href: "/work/catalog-scale/" }],
     },
