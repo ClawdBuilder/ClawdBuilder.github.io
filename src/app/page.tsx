@@ -118,7 +118,7 @@ function About() {
             <div className="portrait-frame">
               <Image
                 src="/image/profile.JPG"
-                alt="Mriganka Mondal, arms folded, smiling"
+                alt="Mriganka Mondal, studio portrait"
                 width={600}
                 height={600}
                 sizes="(max-width: 699px) 90vw, 33vw"
