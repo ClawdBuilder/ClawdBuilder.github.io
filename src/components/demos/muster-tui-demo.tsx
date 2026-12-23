@@ -52,9 +52,9 @@ const ROWS: MusterRow[] = [
     actionPreview: "npm install -g @openai/codex@latest",
     gateTitle: "Confirm update before running",
     gateCommand: "\"C:\\Program Files\\nodejs\\npm.cmd\" install -g @openai/codex@latest",
-    gateNote: "Shows the exact full-path command and waits for y / n. Never elevates with admin or sudo.",
-    safetyRule: "Confirm every mutation",
-    mechanism: "Manager adapter reads package.json; updates run through npm only after y/n confirmation.",
+    gateNote: "Muster shows the command before asking whether to run it.",
+    safetyRule: "Preview the update",
+    mechanism: "Muster reads the package record and asks before running npm.",
   },
   {
     id: "helm",
@@ -73,10 +73,10 @@ const ROWS: MusterRow[] = [
     actionKey: "a",
     actionVerb: "Adopt",
     actionPreview: "winget install --id Helm.Helm --exact (or mise)",
-    gateTitle: "Adopt safely with rollback",
+    gateTitle: "Check the new copy first",
     gateCommand: "1. winget install --id Helm.Helm --exact  2. verify new binary starts  3. move old copy → restore/",
-    gateNote: "If the manager fails or the new copy does not start, the hand copy stays untouched; muster restore undoes the move.",
-    safetyRule: "Reversible adoption & removal",
+    gateNote: "Muster keeps the original until the new copy starts. Use muster restore to reverse the move.",
+    safetyRule: "Keep the original",
     mechanism: "Verifies the manager-installed binary starts before moving the hand copy to restore/.",
   },
   {
@@ -98,9 +98,9 @@ const ROWS: MusterRow[] = [
     actionPreview: "update refused until muster unhold fly",
     gateTitle: "Version hold active",
     gateCommand: "muster unhold fly   # releases pin so updates can run",
-    gateNote: "Held rows stay plain text and quiet so server-pinned tools never create alert fatigue.",
-    safetyRule: "Quiet normal & held states",
-    mechanism: "Server-pinned binaries stay visible with their latest release while blocking accidental updates.",
+    gateNote: "The newer version stays visible. The hold blocks updates until you release it.",
+    safetyRule: "Respect version holds",
+    mechanism: "The hold keeps the installed version aligned with the server.",
   },
   {
     id: "custom-cli",
@@ -119,11 +119,11 @@ const ROWS: MusterRow[] = [
     actionKey: "x",
     actionVerb: "Remove",
     actionPreview: "move to restore folder (reversible)",
-    gateTitle: "Move aside instead of deleting",
+    gateTitle: "Move to the restore folder",
     gateCommand: "move ~\\.local\\bin\\custom-cli.exe → %LocalAppData%\\muster\\restore\\",
     gateNote: "Unidentified files are never run and their Go module paths never leave the machine.",
-    safetyRule: "Zero untrusted execution",
-    mechanism: "Reads Go build metadata passively from bytes on disk; never executes unidentified binaries.",
+    safetyRule: "Read without launching",
+    mechanism: "Muster reads the Go build metadata without running this file.",
   },
   {
     id: "internal-pkg",
@@ -137,39 +137,131 @@ const ROWS: MusterRow[] = [
     path: "~\\AppData\\Roaming\\npm\\internal-pkg.cmd",
     evidence: [
       { kind: "fact", label: "package.json sets \"private\": true", source: "npm adapter" },
-      { kind: "stopped", label: "Public registry lookup skipped", source: "no private names leave machine" },
+      { kind: "stopped", label: "Public registry lookup skipped", source: "private package" },
     ],
     actionKey: "·",
     actionVerb: "Blocked",
     actionPreview: "private package — public registry never queried",
-    gateTitle: "Network privacy boundary",
-    gateCommand: "Skipped GET https://registry.npmjs.org/internal-pkg  (\"private\": true)",
-    gateNote: "Private npm package names and unknown Go module paths are never sent to public registries.",
-    safetyRule: "Zero private-name leakage",
-    mechanism: "Skips public lookups for \"private\": true packages and queries scoped private registries only.",
+    gateTitle: "Private package",
+    gateCommand: "Skipped public lookup for a private package",
+    gateNote: "This package is marked private. Muster skips the public version check.",
+    safetyRule: "Respect registry settings",
+    mechanism: "Muster checks the package’s privacy flag and registry settings before requesting a version.",
   },
 ];
 
-/** Interactive browser trace of Muster's PATH roll-call TUI and fail-closed safety gates. */
-export function MusterTuiDemo({ variant = "folder" }: { variant?: "folder" | "full" }) {
-  const [selected, setSelected] = useState(0);
-  const [gateOpen, setGateOpen] = useState(variant === "full");
-  const row = ROWS[selected];
+const LAYOUTS = {
+  Universal: {
+    master: "~/.agents/skills/garden-check",
+    claude: "Link to master",
+    codex: "Reads directly",
+    note: "Pi and OpenCode may also discover this shared folder, including after a future install.",
+  },
+  Selective: {
+    master: "%LocalAppData%/muster/skills/garden-check",
+    claude: "Link to master",
+    codex: "Link to master",
+    note: "Both personal folders link to Muster’s copy. OpenCode may also read Claude’s folder.",
+  },
+  Independent: {
+    master: "Keep both personal folders",
+    claude: "Own copy",
+    codex: "Own copy",
+    note: "Editing one copy leaves the other as it was. No migration is needed.",
+  },
+} as const;
+
+type Layout = keyof typeof LAYOUTS;
+type Variant = "folder" | "full";
+
+function SkillDemo({ variant }: { variant: Variant }) {
+  const [layout, setLayout] = useState<Layout>("Universal");
+  const [applied, setApplied] = useState(false);
+  const [diff, setDiff] = useState(false);
+  const plan = LAYOUTS[layout];
+  const independent = layout === "Independent";
 
   return (
-    <div className="demo muster-demo" data-ui="muster-roll-call" data-variant={variant}>
-      <div className="demo-head">
-        <span className="demo-kicker">Live roll-call inspector</span>
-        <span className="demo-badge mono">0 untrusted execs · read-only</span>
+    <div className="muster-skills">
+      <div className="muster-skill-heading">
+        <strong>garden-check</strong>
+        <span>{applied ? "Windows · one master" : "Windows · two identical copies"}</span>
       </div>
+      <div className="muster-choice" role="group" aria-label="Choose a Windows skill layout">
+        {(Object.keys(LAYOUTS) as Layout[]).map((key) => (
+          <button type="button" key={key} aria-pressed={key === layout}
+            disabled={applied} onClick={() => setLayout(key)}>
+            {key}
+          </button>
+        ))}
+      </div>
+      <div className="muster-plan" aria-live="polite">
+        <div>
+          <span>{independent ? "Independent" : applied ? "Simulated master" : "Proposed master"}</span>
+          <code>{plan.master}</code>
+        </div>
+        <dl>
+          <div><dt>Claude Code</dt><dd>{plan.claude}</dd></div>
+          <div><dt>Codex</dt><dd>{plan.codex}</dd></div>
+        </dl>
+        <p>{applied ? "Both agents now read the same files in this example. Undo restores the two originals." : plan.note}</p>
+      </div>
+      <div className="muster-skill-actions">
+        <button type="button" className="chip-btn" aria-expanded={diff} aria-controls={diff ? "skill-diff-" + variant : undefined}
+          onClick={() => setDiff(!diff)}>
+          {diff ? "Hide WSL edit" : "Compare WSL edit"}
+        </button>
+        {!independent && (
+          <button type="button" className="chip-btn muster-apply" onClick={() => setApplied(!applied)}>
+            {applied ? "Undo simulation" : "Simulate migration"}
+          </button>
+        )}
+      </div>
+      {diff && (
+        <div className="muster-diff" id={"skill-diff-" + variant}>
+          <strong>SKILL.md · line 5</strong>
+          <p><span>Windows</span> Check the leaves.</p>
+          <p><span>Ubuntu</span> Check the buds.</p>
+          <small>The Ubuntu copy stays separate in every Windows layout.</small>
+        </div>
+      )}
+    </div>
+  );
+}
 
+export function MusterTuiDemo({ variant = "folder" }: { variant?: Variant }) {
+  const [skills, setSkills] = useState(true);
+  return (
+    <div className="demo muster-demo" data-ui="" data-variant={variant}>
+      <div className="muster-switch" role="group" aria-label="Muster demo">
+        <button type="button" aria-pressed={skills} onClick={() => setSkills(true)}>Agent skills</button>
+        <button type="button" aria-pressed={!skills} onClick={() => setSkills(false)}>CLI tools</button>
+        <span>Browser simulation</span>
+      </div>
+      {skills ? <SkillDemo variant={variant} /> : <ToolDemo variant={variant} />}
+      <p className="demo-note">
+        {skills ? "Skill sharing is in development. " : "These versions are examples. "}
+        This demo uses invented files and runs no local commands.
+      </p>
+    </div>
+  );
+}
+
+function ToolDemo({ variant }: { variant: Variant }) {
+  const [selected, setSelected] = useState(0);
+  const [gateOpen, setGateOpen] = useState(false);
+  const row = ROWS[selected];
+  const actionable = row.actionKey !== "·";
+
+  return (
+    <>
       <div className="muster-screen" role="region" aria-label="Muster terminal list">
         <div className="muster-bar mono" aria-hidden="true">
           <span className="muster-bar-brand">
             <Terminal size={13} strokeWidth={1.75} />
             muster
           </span>
-          <span className="muster-bar-meta">windows · 5 rows · 3 need attention</span>
+          <span className="muster-bar-meta">Windows · {ROWS.length} tools</span>
         </div>
 
         <div className="muster-cols mono" aria-hidden="true">
@@ -190,7 +282,10 @@ export function MusterTuiDemo({ variant = "folder" }: { variant?: "folder" | "fu
                 className="muster-row mono"
                 aria-pressed={active}
                 data-status={item.status}
-                onClick={() => setSelected(i)}
+                onClick={() => {
+                  setSelected(i);
+                  setGateOpen(false);
+                }}
               >
                 <span className="muster-name">
                   <span className="muster-mark" aria-hidden="true">
@@ -243,7 +338,7 @@ export function MusterTuiDemo({ variant = "folder" }: { variant?: "folder" | "fu
             onClick={() => setGateOpen((v) => !v)}
           >
             <ShieldCheck size={14} aria-hidden="true" />
-            {gateOpen ? "Hide confirm gate" : "Inspect confirm gate"}
+            {gateOpen ? "Hide details" : actionable ? "Preview action" : "Why blocked?"}
           </button>
         </div>
 
@@ -254,9 +349,9 @@ export function MusterTuiDemo({ variant = "folder" }: { variant?: "folder" | "fu
         >
           <div className="muster-gate-head mono">
             <span>{row.gateTitle}</span>
-            <span className="muster-gate-keys">
+            {actionable && <span className="muster-gate-keys">
               <strong>y</strong> confirm · <strong>n</strong> cancel
-            </span>
+            </span>}
           </div>
           <pre className="muster-gate-cmd mono" tabIndex={0}>
             {row.gateCommand}
@@ -293,9 +388,6 @@ export function MusterTuiDemo({ variant = "folder" }: { variant?: "folder" | "fu
         </table>
       ) : null}
 
-      <p className="demo-note">
-        Simulated in your browser from Muster&rsquo;s fixture scenarios and Jig-workbench palette: normal and held states stay plain, amber marks rows that need a decision, and dashed borders mark waiting gates.
-      </p>
-    </div>
+    </>
   );
 }

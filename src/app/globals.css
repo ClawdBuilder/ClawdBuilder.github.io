@@ -2285,11 +2285,200 @@ html.lenis body {
   border-left: 0;
 }
 
-/* Muster roll-call TUI inspector */
+/* Muster uses the existing case-study type and terminal palette. */
+.case-hero:has(.case-title[data-vt="muster"]) {
+  padding-top: calc(var(--header-h) + clamp(20px, 4vh, 48px));
+  padding-bottom: clamp(24px, 4vh, 44px);
+  border: 0;
+}
+.case-hero:has(.case-title[data-vt="muster"]) .case-back {
+  margin-bottom: 24px;
+}
+.case-hero:has(.case-title[data-vt="muster"]) .case-context {
+  float: right;
+  margin: 4px 0 0;
+}
+.case-hero:has(.case-title[data-vt="muster"]) .stack-line {
+  border: 0;
+  margin-top: 16px;
+  padding-top: 0;
+}
+.case-title[data-vt="muster"] {
+  margin-block: 12px 0;
+}
+.case-title[data-vt="muster"] + .case-lede {
+  margin-top: 18px;
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+.case-demo:has(.muster-demo) {
+  padding-block: clamp(20px, 4vh, 44px);
+}
+.muster-switch,
+.muster-skill-heading,
+.muster-skill-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+}
+.muster-switch {
+  border-bottom: 1px solid var(--line);
+}
+.muster-switch button,
+.muster-choice button {
+  min-height: 44px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 15px;
+}
+.muster-switch button {
+  border-bottom: 2px solid transparent;
+}
+.muster-switch button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.muster-switch button:hover,
+.muster-choice button:enabled:hover {
+  color: var(--ink);
+}
+.muster-switch span,
+.muster-skill-heading span {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--muted);
+}
+.muster-skills {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.muster-skill-heading strong {
+  font-size: clamp(24px, 4cqi, 32px);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.muster-choice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--bg);
+}
+.muster-choice button[aria-pressed="true"] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  border-bottom: 2px solid var(--accent);
+}
+.muster-choice button:disabled {
+  cursor: default;
+}
+.muster-plan {
+  display: grid;
+  align-items: start;
+  gap: 12px 28px;
+  font-size: 16px;
+}
+.muster-plan span,
+.muster-plan dd,
+.muster-diff span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.muster-plan code {
+  display: block;
+  font: 500 14px/1.55 var(--font-mono);
+  overflow-wrap: anywhere;
+  margin-top: 4px;
+}
+.muster-plan dl {
+  margin: 0;
+  display: grid;
+  gap: 5px;
+}
+.muster-plan dl > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+.muster-plan dd {
+  margin: 0;
+}
+.muster-plan p,
+.muster-diff {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.muster-skill-actions {
+  gap: 8px;
+}
+.muster-skill-actions .chip-btn {
+  min-height: 44px;
+  justify-content: center;
+}
+.muster-skill-actions .muster-apply {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.muster-skill-actions .muster-apply:hover {
+  color: var(--accent-ink);
+  background: var(--ink);
+}
+.muster-diff {
+  display: grid;
+  gap: 5px;
+  background: var(--bg);
+  padding: 16px;
+}
+.muster-diff span {
+  display: inline-block;
+  min-width: 76px;
+}
+.muster-diff small {
+  color: var(--muted);
+  font-size: 14px;
+}
+@container (min-width: 590px) {
+  .muster-plan {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
+@container (max-width: 455px) {
+  .muster-switch span {
+    display: none;
+  }
+  .muster-skill-heading span {
+    flex-basis: 100%;
+  }
+  .muster-choice button {
+    font-size: clamp(12px, 4cqi, 14px);
+  }
+  .muster-skill-actions .chip-btn {
+    flex: 1 1 145px;
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .case-hero:has(.case-title[data-vt="muster"]) .case-context {
+    float: none;
+    margin-bottom: 12px;
+  }
+  .muster-choice {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Program inventory and action preview */
 .muster-demo {
   container-type: inline-size;
 }
 .muster-screen {
+  --muster-columns: minmax(0, 1.55fr) repeat(2, minmax(0, 0.85fr)) 92px minmax(0, 0.95fr);
   border: 1px solid var(--line-strong);
   background: var(--bg);
 }
@@ -2316,7 +2505,7 @@ html.lenis body {
 }
 .muster-cols {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr) minmax(0, 0.85fr) minmax(0, 0.95fr) minmax(0, 0.95fr);
+  grid-template-columns: var(--muster-columns);
   gap: 8px;
   padding: 6px 10px;
   border-bottom: 1px solid var(--line);
@@ -2330,7 +2519,7 @@ html.lenis body {
 }
 .muster-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr) minmax(0, 0.85fr) minmax(0, 0.95fr) minmax(0, 0.95fr);
+  grid-template-columns: var(--muster-columns);
   align-items: center;
   gap: 8px;
   width: 100%;
@@ -2534,10 +2723,9 @@ html.lenis body {
   gap: 8px;
   padding: 10px;
 }
-@container (max-width: 470px) {
-  .muster-cols,
-  .muster-row {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr) minmax(0, 1fr);
+@container (max-width: 510px) {
+  .muster-screen {
+    --muster-columns: minmax(0, 1fr) 68px 92px;
   }
   .muster-cols > span:nth-child(3),
   .muster-cols > span:nth-child(5),
@@ -2547,6 +2735,15 @@ html.lenis body {
   }
   .muster-record-path {
     margin-left: 0;
+  }
+}
+@container (max-width: 309px) {
+  .muster-screen {
+    --muster-columns: minmax(0, 1fr) 92px;
+  }
+  .muster-cols > span:nth-child(2),
+  .muster-row > .muster-ver {
+    display: none;
   }
 }
 
@@ -2612,6 +2809,7 @@ html.lenis body {
 }
 .proof-system small {
   display: block;
+  overflow-wrap: anywhere;
   margin-top: 2px;
   color: var(--muted);
   font-size: 14px;
