@@ -345,7 +345,7 @@ export const systems: CaseStudy[] = [
     year: "2026",
     title: "Muster",
     heading: "Which copy should change?",
-    copy: "I built Muster to find who installed a command and show how to update it. I’m extending that same idea to agent skills. Compare the files Claude and Codex read, preview a shared copy and see why a local WSL edit stays separate.",
+    copy: "I built Muster to find what installed a command and show how to update it. It also compares the skills Claude and Codex read. Try sharing one copy on Windows and see why an edit in WSL stays separate.",
     stack: ["Rust", "Ratatui", "Windows", "Linux", "WSL"],
     demo: "muster",
     lede: "See what installed a CLI tool. Compare the skills Claude and Codex read before sharing a copy.",
@@ -361,7 +361,7 @@ export const systems: CaseStudy[] = [
       },
       {
         title: "Compare the whole folder",
-        text: "The development build groups links to the same directory and compares independent copies on demand. It checks scripts and templates alongside SKILL.md. The preview separates line endings from edits while the migration checks the original bytes.",
+        text: "Muster groups links to the same directory and compares independent copies on demand. It checks scripts and templates alongside SKILL.md. The preview separates line endings from edits while the migration checks the original bytes.",
       },
       {
         title: "Make an interrupted move recoverable",
@@ -388,7 +388,7 @@ export const systems: CaseStudy[] = [
     ],
     impact: [
       { figure: "7", text: "manager record formats feed the inventory, alongside winget support on Windows." },
-      { figure: "3", text: "skill layouts in the development build. Universal, selective or independent." },
+      { figure: "3", text: "ways to keep skills. Use a universal folder, link selected agents or keep independent copies." },
       { figure: "2", text: "interfaces share one planner. The CLI and terminal UI preview the same changes." },
     ],
     links: [
@@ -396,6 +396,11 @@ export const systems: CaseStudy[] = [
         label: "Muster on GitHub",
         href: "https://github.com/ClawdBuilder/muster",
         note: "Rust source, installation instructions and published releases for Windows and Linux.",
+      },
+      {
+        label: "Skill sharing in 0.5.0",
+        href: "https://github.com/ClawdBuilder/muster/releases/tag/v0.5.0",
+        note: "How to compare copies, review a migration and undo it.",
       },
     ],
   },

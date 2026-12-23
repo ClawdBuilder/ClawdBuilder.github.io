@@ -1,6 +1,6 @@
 # Content and maintenance
 
-Muster case study and publishing notes reviewed on 23 December 2026.
+Muster case study and publishing notes reviewed on 24 December 2026.
 
 The site presents Mriganka's production backend work at Noduco Software (client: Vonage) and his personal applied-AI projects. Every metric must trace to the workspace résumé record or a public repository.
 
@@ -8,7 +8,7 @@ The site presents Mriganka's production backend work at Noduco Software (client:
 
 - Experience, dates and metrics: `resume/resume.json` in the parent workspace, checked against the private evidence folder. Evidence is confidential and is never quoted, linked or published here.
 - Jig: the public repositories jig-next, jig-bedrock and jig-herdr under github.com/ClawdBuilder.
-- [Muster](https://github.com/ClawdBuilder/muster) covers CLI ownership and a read-only Skills inventory in v0.4.1. The comparison, sharing and recovery demo follows the development build. Verify the guide and changelog against a published release before changing that label.
+- [Muster](https://github.com/ClawdBuilder/muster) covers CLI ownership and agent skills. The comparison, sharing and recovery demo follows the [0.5.0 release](https://github.com/ClawdBuilder/muster/releases/tag/v0.5.0). Check the [skill guide](https://github.com/ClawdBuilder/muster/blob/v0.5.0/docs/guide.md#compare-and-share) before revising the example.
 - Client work (event workflows, catalog scale): no public source. Diagrams are simplified and step names and internals are deliberately omitted.
 - Portrait: `public/image/profile.JPG`.
 - Fonts: Bricolage Grotesque and JetBrains Mono via `next/font/google`, self-hosted at build time.

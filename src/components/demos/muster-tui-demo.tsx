@@ -240,7 +240,7 @@ export function MusterTuiDemo({ variant = "folder" }: { variant?: Variant }) {
       </div>
       {skills ? <SkillDemo variant={variant} /> : <ToolDemo variant={variant} />}
       <p className="demo-note">
-        {skills ? "Skill sharing is in development. " : "These versions are examples. "}
+        {skills ? "Skill sharing is available in Muster 0.5.0. " : "These versions are examples. "}
         This demo uses invented files and runs no local commands.
       </p>
     </div>
