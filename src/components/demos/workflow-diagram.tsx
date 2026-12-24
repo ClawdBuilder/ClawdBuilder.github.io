@@ -8,6 +8,16 @@ type Rail = "requeue" | "dlq" | "cron" | "port";
 type Frame = { steps: StepState[]; rails: Rail[]; log?: string };
 type Run = "happy" | "timeout" | "crash";
 
+const STEP_ROLES = [
+  "Intake & idempotency key",
+  "Lock account version",
+  "External carrier sync",
+  "Parallel number porting",
+  "Billing handoff",
+  "Service teardown",
+  "Verify & close job",
+] as const;
+
 const RAILS: { id: Rail; label: string }[] = [
   { id: "requeue", label: "SQS delayed requeue + visibility heartbeat" },
   { id: "port", label: "Number porting · HMAC-signed, parallel" },
@@ -19,7 +29,9 @@ const N = 7;
 const fill = (done: number, rest: StepState = "idle"): StepState[] =>
   Array.from({ length: N }, (_, i) => (i < done ? "done" : rest));
 
-function script(run: Run): Frame[] {
+function script(run: Run, faultIndex: number): Frame[] {
+  const at = Math.max(1, Math.min(N - 2, faultIndex));
+  const label = "S" + (at + 1);
   const frames: Frame[] = [{ steps: fill(0), rails: [], log: "Job created · v0 · idempotency key stored" }];
   const advance = (from: number, to: number) => {
     for (let i = from; i < to; i++) {
@@ -32,32 +44,32 @@ function script(run: Run): Frame[] {
   };
   if (run === "happy") {
     advance(0, N);
-    frames.push({ steps: fill(N), rails: [], log: "Complete · v7 · every step ran exactly once" });
+    frames.push({ steps: fill(N), rails: [], log: "Complete · v7 · every step ran once · SQS deleted after success" });
   } else if (run === "timeout") {
-    advance(0, 2);
-    const hung = fill(2);
-    hung[2] = "active";
-    frames.push({ steps: hung, rails: ["port"] });
-    const t = fill(2);
-    t[2] = "timeout";
-    frames.push({ steps: t, rails: ["requeue"], log: "S3 hits watchdog timeout · heartbeat stops" });
-    frames.push({ steps: t, rails: ["requeue"], log: "Message requeued on SQS with a delay" });
-    frames.push({ steps: hung, rails: ["requeue"], log: "Redelivered · S3 checks its own status first" });
-    frames.push({ steps: fill(3), rails: [], log: "S3 done once · version v3 · no duplicate side effect" });
-    advance(3, N);
-    frames.push({ steps: fill(N), rails: [], log: "Complete · v7 · recovered from the timeout" });
+    advance(0, at);
+    const hung = fill(at);
+    hung[at] = "active";
+    frames.push({ steps: hung, rails: at >= 2 && at <= 4 ? ["port"] : [] });
+    const t = fill(at);
+    t[at] = "timeout";
+    frames.push({ steps: t, rails: ["requeue"], log: `${label} hits watchdog timeout · SQS keeps message (not deleted)` });
+    frames.push({ steps: t, rails: ["requeue"], log: "Requeued on AWS SQS with a delay — worker thread freed" });
+    frames.push({ steps: hung, rails: ["requeue"], log: `Redelivered · ${label} checks its persisted status first` });
+    frames.push({ steps: fill(at + 1), rails: [], log: `${label} done once · v${at + 1} · S1–S${at} skipped (no duplicates)` });
+    advance(at + 1, N);
+    frames.push({ steps: fill(N), rails: [], log: `Complete · v7 · recovered cleanly from ${label} timeout` });
   } else {
-    advance(0, 4);
-    const c = fill(4);
-    c[4] = "crashed";
-    frames.push({ steps: c, rails: [], log: "Pod lost during S5 · job left in progress at v4" });
-    frames.push({ steps: c, rails: ["cron"], log: "CronJob finds the stale job · optimistic lock re-read" });
-    const r = fill(4);
-    r[4] = "active";
-    frames.push({ steps: r, rails: ["cron"], log: "Resumed at S5 on another pod" });
-    frames.push({ steps: fill(5), rails: [], log: "S5 done · version v5" });
-    advance(5, N);
-    frames.push({ steps: fill(N), rails: [], log: "Complete · v7 · no manual intervention" });
+    advance(0, at);
+    const c = fill(at);
+    c[at] = "crashed";
+    frames.push({ steps: c, rails: [], log: `Pod lost during ${label} · job persisted at v${at}` });
+    frames.push({ steps: c, rails: ["cron"], log: "Kubernetes CronJob spots stale job · optimistic lock re-read" });
+    const r = fill(at);
+    r[at] = "active";
+    frames.push({ steps: r, rails: ["cron"], log: `Resumed directly at ${label} on a healthy pod` });
+    frames.push({ steps: fill(at + 1), rails: [], log: `${label} done · v${at + 1} · earlier steps untouched` });
+    advance(at + 1, N);
+    frames.push({ steps: fill(N), rails: [], log: `Complete · v7 · zero manual intervention after ${label} crash` });
   }
   return frames;
 }
@@ -70,20 +82,21 @@ function settle(frames: Frame[]) {
   };
 }
 
-const INITIAL = settle(script("happy"));
+const INITIAL = settle(script("happy", 2));
 
-/** Simplified 7-step cancellation state machine with three replayable runs. */
+/** Simplified 7-step cancellation state machine: click any step S2–S6 to inject a timeout or pod crash. */
 export function WorkflowDiagram({ variant = "folder" }: { variant?: "folder" | "full" }) {
   const [state, setState] = useState(INITIAL);
   const [running, setRunning] = useState<Run | null>(null);
   const [lastRun, setLastRun] = useState<Run>("happy");
+  const [targetStep, setTargetStep] = useState(2); // 0-indexed (default S3)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  function play(run: Run) {
+  function play(run: Run, stepIdx = targetStep) {
     clearTimeout(timer.current);
-    const frames = script(run);
+    const frames = script(run, stepIdx);
     setLastRun(run);
     if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
       setState(settle(frames));
@@ -98,7 +111,7 @@ export function WorkflowDiagram({ variant = "folder" }: { variant?: "folder" | "
       if (f.log) log.push(f.log);
       setState({ steps: f.steps, rails: f.rails, log: [...log] });
       i += 1;
-      if (i < frames.length) timer.current = setTimeout(step, f.log ? 260 : 200);
+      if (i < frames.length) timer.current = setTimeout(step, f.log ? 250 : 185);
       else setRunning(null);
     };
     step();
@@ -107,16 +120,18 @@ export function WorkflowDiagram({ variant = "folder" }: { variant?: "folder" | "
   const version = state.steps.filter((s) => s === "done").length;
   const reached = state.steps.reduce((last, st, i) => (st === "idle" ? last : i), -1);
   const progress = Math.max(0, version - 1) / (N - 1);
+  const faultAt = Math.max(1, Math.min(N - 2, targetStep));
   const arc = state.rails.includes("requeue")
-    ? { at: 2, label: "SQS delayed requeue" }
+    ? { at: faultAt, label: "SQS delayed requeue" }
     : state.rails.includes("cron")
-      ? { at: 4, label: "CronJob resume" }
+      ? { at: faultAt, label: "CronJob resume" }
       : null;
   const visibleLog = variant === "full" ? state.log : state.log.slice(-4);
+  const stepNum = faultAt + 1;
   const buttons: { run: Run; label: string }[] = [
-    { run: "happy", label: "Run happy path" },
-    { run: "timeout", label: "Inject timeout at step 3" },
-    { run: "crash", label: "Crash a pod at step 5" },
+    { run: "happy", label: "Happy path" },
+    { run: "timeout", label: `Timeout at S${stepNum}` },
+    { run: "crash", label: `Crash pod at S${stepNum}` },
   ];
 
   return (
@@ -125,6 +140,12 @@ export function WorkflowDiagram({ variant = "folder" }: { variant?: "folder" | "
         <span className="demo-kicker">Cancellation state machine</span>
         <span className="demo-badge mono">job v{version} · optimistic lock</span>
       </div>
+      <p className="demo-prompt">
+        Click any step <strong>S2–S6</strong> to choose where to break the job — completed steps never repeat.
+        <span className="wf-selected-role mono">
+          {" "}Selected: S{stepNum} ({STEP_ROLES[faultAt]})
+        </span>
+      </p>
       <div className="wf-rail-wrap" style={{ "--prog": progress } as CSSProperties}>
         {arc ? (
           <span className="wf-arc" style={{ "--at": arc.at } as CSSProperties} aria-hidden="true">
@@ -136,15 +157,50 @@ export function WorkflowDiagram({ variant = "folder" }: { variant?: "folder" | "
           </span>
         ) : null}
         <ol className="wf-steps" aria-label="Seven idempotent steps">
-          {state.steps.map((st, i) => (
-            <li key={i} className="wf-step" data-state={st}>
-              <span className="wf-n mono">S{i + 1}</span>
-              <span className="wf-v mono">
-                {st === "done" ? "v" + (i + 1) : st === "timeout" ? "t/o" : st === "crashed" ? "lost" : st === "active" ? "…" : "—"}
-              </span>
-              <span className="sr-only">{st}</span>
-            </li>
-          ))}
+          {state.steps.map((st, i) => {
+            const selectable = i >= 1 && i <= N - 2;
+            const isTarget = selectable && i === faultAt;
+            return (
+              <li
+                key={i}
+                className="wf-step"
+                data-state={st}
+                data-target={isTarget ? "true" : undefined}
+              >
+                {selectable ? (
+                  <button
+                    type="button"
+                    className="wf-step-btn"
+                    aria-pressed={isTarget}
+                    aria-label={`Select step S${i + 1} (${STEP_ROLES[i]}) as failure target`}
+                    disabled={running !== null}
+                    onClick={() => setTargetStep(i)}
+                  >
+                    <span className="wf-n mono">S{i + 1}</span>
+                    <span className="wf-v mono">
+                      {st === "done"
+                        ? "v" + (i + 1)
+                        : st === "timeout"
+                          ? "t/o"
+                          : st === "crashed"
+                            ? "lost"
+                            : st === "active"
+                              ? "…"
+                              : "—"}
+                    </span>
+                  </button>
+                ) : (
+                  <div className="wf-step-static">
+                    <span className="wf-n mono">S{i + 1}</span>
+                    <span className="wf-v mono">
+                      {st === "done" ? "v" + (i + 1) : st === "active" ? "…" : "—"}
+                    </span>
+                  </div>
+                )}
+                <span className="sr-only">{st}</span>
+              </li>
+            );
+          })}
         </ol>
         <div className="wf-trace" aria-hidden="true">
           <span className="wf-trace-fill" />
@@ -198,7 +254,7 @@ export function WorkflowDiagram({ variant = "folder" }: { variant?: "folder" | "
         {running ? "Running" : "Finished: " + (state.log[state.log.length - 1] || "")}
       </p>
       <p className="demo-note">
-        Simplified view of a client production system: step names and internals are omitted.
+        Simplified illustration of a confidential Vonage production workflow; internal step names are omitted.
       </p>
     </div>
   );

@@ -59,6 +59,20 @@ export default async function CaseStudyPage({
             <li key={t}>{t}</li>
           ))}
         </ul>
+        <dl className="case-tldr" aria-label="Summary in 10 seconds">
+          <div>
+            <dt>What it is</dt>
+            <dd>{s.tldr.what}</dd>
+          </div>
+          <div>
+            <dt>Scope</dt>
+            <dd>{s.tldr.scope}</dd>
+          </div>
+          <div>
+            <dt>Key outcome</dt>
+            <dd>{s.tldr.outcome}</dd>
+          </div>
+        </dl>
       </header>
 
       <section className="case-demo wrap" aria-label="Interactive trace">
@@ -118,7 +132,7 @@ export default async function CaseStudyPage({
               </div>
             ) : (
               <p className="client-note">
-                Client production work: there is no public repository, and the source stays confidential. Figures come from the verified resume record.
+                Client production work: there is no public repository, and the source stays confidential. Figures trace to my verified resume record.
               </p>
             )}
           </section>

@@ -11,8 +11,8 @@ const SNAPS = [50, 371, 1600];
 const fmt = (n: number) => n.toLocaleString("en-US");
 
 /**
- * Illustrative scale view of one parent account: every child-location request
- * rebuilt the catalog before; one locked build serves them all after.
+ * Illustrative scale view of one enterprise parent account: every branch location
+ * used to rebuild the catalog; one locked build serves all of them after.
  */
 export function CatalogLockDiagram({ variant = "folder" }: { variant?: "folder" | "full" }) {
   const [n, setN] = useState(371);
@@ -23,9 +23,12 @@ export function CatalogLockDiagram({ variant = "folder" }: { variant?: "folder" 
   return (
     <div className="demo cat-demo" data-ui="catalog-lock-trace" data-variant={variant}>
       <div className="demo-head">
-        <span className="demo-kicker">Catalog build matrix</span>
-        <span className="demo-badge mono">{fmt(n)} child locations</span>
+        <span className="demo-kicker">Enterprise catalog build matrix</span>
+        <span className="demo-badge mono">{fmt(n)} branch locations</span>
       </div>
+      <p className="demo-prompt">
+        One enterprise customer has up to 1,600 branch offices. Slide to compare rebuilding the catalog per location vs. building once behind a fair lock:
+      </p>
       <div className="loc-control">
         <label className="loc-label" htmlFor={id}>
           Locations under one parent account
@@ -70,7 +73,7 @@ export function CatalogLockDiagram({ variant = "folder" }: { variant?: "folder" 
             <strong className="mono">
               {fmt(n)} {n === 1 ? "build" : "builds"}
             </strong>
-            <span>Every child request rebuilds the parent family.</span>
+            <span>Every child request rebuilds the parent catalog (~2 min → 60 s 504).</span>
           </figcaption>
           <div className="matrix" aria-hidden="true">
             {cells.map((i) => (
@@ -86,7 +89,7 @@ export function CatalogLockDiagram({ variant = "folder" }: { variant?: "folder" 
             </span>
             <strong className="mono">1 build</strong>
             <span>
-              {fmt(n - 1)} other requests wait on the lock, re-check and read the cache.
+              {fmt(n - 1)} other requests queue briefly, re-check and read Redis cache.
             </span>
           </figcaption>
           <div className="matrix" aria-hidden="true">
@@ -103,26 +106,26 @@ export function CatalogLockDiagram({ variant = "folder" }: { variant?: "folder" 
       </ul>
       <p className="cat-caption">
         {variant === "full"
-          ? "Measured: every child-location request used to rebuild the catalog, about two minutes of work against a 60-second gateway limit, so the portal returned 504s. After the fix, a cold build for a 371-location account took ~12 s in QA."
-          : "Measured: each child-location request rebuilt the catalog (~2 min of work) against a 60 s gateway limit, so the portal returned 504s; after the fix a cold 371-location build took ~12 s in QA."}
+          ? "Measured: every child-location request used to rebuild the catalog (~2 min of work against a 60-second gateway limit), returning 504 timeouts. After parent-family caching and Redisson locks, a cold 371-location account loaded in ~12 s in QA."
+          : "Measured: rebuilding per location took ~2 min against a 60 s gateway limit (504s). After the fix, a 371-location account loaded in ~12 s in QA."}
       </p>
       <ul className="telemetry">
         <li>
-          <strong>P1 MongoDB query</strong>
-          <span>~60 s → 5–7 ms</span>
+          <strong>Cold build (371 locs)</strong>
+          <span>~12 s in QA (was ~2 min / 60 s 504)</span>
         </li>
         <li>
-          <strong>Zuora batch permits</strong>
-          <span>20→0 leaks fixed · 0 lost in prod</span>
+          <strong>P1 MongoDB query</strong>
+          <span>~60 s → 5–7 ms (QA)</span>
         </li>
         <li>
           <strong>5-service auth</strong>
-          <span>Fail-closed partner/parent checks</span>
+          <span>Fail-closed partner checks · 403s gone</span>
         </li>
       </ul>
       <p className="demo-note">
-        Illustrative scale view: one cell ≈ {PER_CELL} locations. Only the timings in the caption were measured
-        {variant === "full" ? "; production accounts reach 1,600 locations." : "."}
+        Illustrative scale view: one cell ≈ {PER_CELL} locations. Only the timings in the caption and telemetry strip were measured
+        {variant === "full" ? "; enterprise accounts reach 1,600 locations." : "."}
       </p>
     </div>
   );

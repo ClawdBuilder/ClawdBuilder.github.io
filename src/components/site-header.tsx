@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
-import { person } from "@/lib/content";
+import { person, resumeOptions } from "@/lib/content";
 
 const items = [
-  ["Work", "work"],
-  ["Proof", "proof"],
+  ["Systems", "work"],
+  ["Track Record", "proof"],
   ["About", "about"],
 ] as const;
 
@@ -89,12 +89,11 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="drawer-resumes">
-          <a className="btn btn--line" href={person.resumes.backend} target="_blank" rel="noopener">
-            Backend SWE resume
-          </a>
-          <a className="btn btn--line" href={person.resumes.appliedAi} target="_blank" rel="noopener">
-            Applied AI resume
-          </a>
+          {resumeOptions.map((r) => (
+            <a key={r.id} className="btn btn--line" href={r.href} target="_blank" rel="noopener">
+              {r.label} PDF
+            </a>
+          ))}
         </div>
       </div>
     </header>

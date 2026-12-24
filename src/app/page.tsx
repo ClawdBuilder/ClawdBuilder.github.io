@@ -2,21 +2,33 @@ import { Fragment, type CSSProperties } from "react";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Download } from "lucide-react";
 import { WaterlineHero } from "@/components/motion/waterline-hero";
+import { WaterlineHeading } from "@/components/motion/waterline-heading";
 import { CoreExpertise } from "@/components/core-expertise";
 import { StackedFolders } from "@/components/motion/stacked-folders";
 import { MagneticButton } from "@/components/motion/magnetic-button";
 import { HomeMotion } from "@/components/motion/home-motion";
+import { ProofSection } from "@/components/proof-section";
 import { CopyEmail } from "@/components/copy-email";
 import { demos } from "@/components/demos";
-import { about, person, proofRows, stackGroups, systems, type CaseStudy } from "@/lib/content";
+import { CompanionShowcase } from "@/components/demos/companion-showcase";
+import {
+  about,
+  openSourceSystems,
+  person,
+  productionSystems,
+  resumeOptions,
+  stackGroups,
+  type CaseStudy,
+} from "@/lib/content";
 
-function Folder({ system, i }: { system: CaseStudy; i: number }) {
+function Folder({ system, i, paletteIndex }: { system: CaseStudy; i: number; paletteIndex: number }) {
   const Demo = demos[system.demo];
   return (
     <article
       className="folder"
       data-folder
-      data-i={i}
+      data-i={paletteIndex}
+      data-cat={system.category}
       style={{ "--i": i } as CSSProperties}
       aria-labelledby={"folder-" + system.slug}
     >
@@ -36,7 +48,21 @@ function Folder({ system, i }: { system: CaseStudy; i: number }) {
               <h3 id={"folder-" + system.slug} className="folder-title" data-vt={system.slug}>
                 {system.heading}
               </h3>
-              <p className="folder-copy">{system.copy}</p>
+              <p className="folder-what">{system.whatItIs}</p>
+              <dl className="folder-beats">
+                <div>
+                  <dt>Problem</dt>
+                  <dd>{system.problemSummary}</dd>
+                </div>
+                <div>
+                  <dt>How it works</dt>
+                  <dd>{system.solutionSummary}</dd>
+                </div>
+                <div>
+                  <dt>Result</dt>
+                  <dd className="folder-result">{system.resultSummary}</dd>
+                </div>
+              </dl>
               <ul className="stack-line" aria-label="Stack">
                 {system.stack.map((t) => (
                   <li key={t}>{t}</li>
@@ -44,10 +70,10 @@ function Folder({ system, i }: { system: CaseStudy; i: number }) {
               </ul>
               <div className="folder-links">
                 <a className="text-link" href={"/work/" + system.slug + "/"}>
-                  Read case study
+                  Read full case study
                   <ArrowRight size={16} aria-hidden="true" />
                 </a>
-                {system.links.map((l) => (
+                {system.links.slice(0, 2).map((l) => (
                   <a key={l.href} className="text-link" href={l.href} target="_blank" rel="noopener">
                     {l.label}
                     <ArrowUpRight className="arrow-ne" size={16} aria-hidden="true" />
@@ -60,52 +86,6 @@ function Folder({ system, i }: { system: CaseStudy; i: number }) {
         <span className="folder-scrim" aria-hidden="true" />
       </div>
     </article>
-  );
-}
-
-function Proof() {
-  return (
-    <section id="proof" className="proof" aria-labelledby="proof-title">
-      <h2 id="proof-title" className="proof-title">
-        <span>Production</span>
-        <span className="tone">record.</span>
-      </h2>
-      <table className="proof-table">
-        <caption className="sr-only">Production record, grouped by year</caption>
-        <thead>
-          <tr>
-            <th scope="col">Year</th>
-            <th scope="col">System</th>
-            <th scope="col">Stack / scope</th>
-            <th scope="col">Verified outcome</th>
-          </tr>
-        </thead>
-        <tbody>
-          {proofRows.map((group, g) => (
-            <Fragment key={group[0].year + g}>
-              {g > 0 ? (
-                <tr className="spacer" aria-hidden="true">
-                  <td colSpan={4} />
-                </tr>
-              ) : null}
-              {group.map((row, r) => (
-                <tr key={row.system} className={r % 2 ? "is-alt" : undefined}>
-                  <td className="proof-year">
-                    {r === 0 ? row.year : <span className="sr-only">{row.year}</span>}
-                  </td>
-                  <td className="proof-system">
-                    {row.system}
-                    {row.detail ? <small>{row.detail}</small> : null}
-                  </td>
-                  <td className="proof-stack">{row.stack}</td>
-                  <td className="proof-outcome">{row.outcome}</td>
-                </tr>
-              ))}
-            </Fragment>
-          ))}
-        </tbody>
-      </table>
-    </section>
   );
 }
 
@@ -144,9 +124,12 @@ function About() {
           </dl>
         </figure>
         <div className="about-copy">
-          <h2 id="about-title" className="about-title">
-            {about.heading[0]} <span className="tone">{about.heading[1]}</span>
-          </h2>
+          <WaterlineHeading
+            id="about-title"
+            lead={about.heading[0]}
+            accent={about.heading[1]}
+            className="about-title"
+          />
           {about.paragraphs.map((para, i) => (
             <p key={i} className="about-lede">
               {para.map((part, j) =>
@@ -203,7 +186,7 @@ function Contact() {
             {person.githubLabel}
             <ArrowUpRight className="arrow-ne" aria-hidden="true" />
           </a>
-          <span className="contact-meta">jig-next · jig-bedrock · jig-herdr · muster</span>
+          <span className="contact-meta">{person.githubReposLine}</span>
         </li>
         <li className="contact-row">
           <a className="contact-big" href={person.linkedin} target="_blank" rel="noopener">
@@ -214,14 +197,12 @@ function Contact() {
         <li className="contact-row">
           <span className="contact-big">Resumes (PDF)</span>
           <span className="contact-side">
-            <a className="btn btn--line" href={person.resumes.backend} target="_blank" rel="noopener">
-              Backend SWE
-              <Download size={16} aria-hidden="true" />
-            </a>
-            <a className="btn btn--line" href={person.resumes.appliedAi} target="_blank" rel="noopener">
-              Applied AI
-              <Download size={16} aria-hidden="true" />
-            </a>
+            {resumeOptions.map((r) => (
+              <a key={r.id} className="btn btn--line" href={r.href} target="_blank" rel="noopener">
+                {r.label}
+                <Download size={16} aria-hidden="true" />
+              </a>
+            ))}
           </span>
         </li>
         <li className="contact-row">
@@ -248,22 +229,50 @@ export default function Home() {
     <main id="main" className="page-sheet">
       <WaterlineHero />
       <CoreExpertise />
+
       <section id="work" className="systems" aria-labelledby="work-title">
         <div className="systems-intro">
-          <h2 id="work-title" className="section-title">
-            Selected <span className="tone">systems.</span>
-          </h2>
+          <WaterlineHeading id="work-title" lead="Selected" accent="systems." />
           <p className="section-note">
-            Five production and open-source architectures — each with an interactive trace.
+            Split cleanly into open-source tools you can inspect on GitHub and production systems built at Vonage — every system carries a live browser sandbox.
           </p>
         </div>
-        <StackedFolders>
-          {systems.map((s, i) => (
-            <Folder key={s.slug} system={s} i={i} />
-          ))}
-        </StackedFolders>
+
+        <div className="systems-group" aria-labelledby="open-source-title">
+          <div className="systems-group-head wrap">
+            <h3 id="open-source-title" className="systems-group-title">
+              Open-source tools <span className="tone">you can try right now.</span>
+            </h3>
+            <p className="systems-group-sub">
+              Public MIT repositories under ClawdBuilder — test Jig’s passkey diff gate or run commands in Muster’s interactive sandbox below.
+            </p>
+          </div>
+          <StackedFolders>
+            {openSourceSystems.map((s, i) => (
+              <Folder key={s.slug} system={s} i={i} paletteIndex={i} />
+            ))}
+          </StackedFolders>
+          <CompanionShowcase />
+        </div>
+
+        <div className="systems-group systems-group--prod" aria-labelledby="prod-systems-title">
+          <div className="systems-group-head wrap">
+            <h3 id="prod-systems-title" className="systems-group-title">
+              Production systems <span className="tone">at Vonage.</span>
+            </h3>
+            <p className="systems-group-sub">
+              Enterprise billing, provisioning and internal AI workflows built at Noduco Software for Vonage. Source code stays confidential; interactive traces are simplified.
+            </p>
+          </div>
+          <StackedFolders>
+            {productionSystems.map((s, i) => (
+              <Folder key={s.slug} system={s} i={i} paletteIndex={i + 2} />
+            ))}
+          </StackedFolders>
+        </div>
       </section>
-      <Proof />
+
+      <ProofSection />
       <About />
       <Contact />
       <HomeMotion />

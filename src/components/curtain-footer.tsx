@@ -3,10 +3,11 @@ import { footer, person } from "@/lib/content";
 
 const links = [
   { label: "Selected systems", href: "/#work" },
-  { label: "Production record", href: "/#proof" },
+  { label: "Track record", href: "/#proof" },
   { label: "About", href: "/#about" },
   { label: "Backend SWE Resume", href: person.resumes.backend, file: true },
   { label: "Applied AI Resume", href: person.resumes.appliedAi, file: true },
+  { label: "Forward Deployed Resume", href: person.resumes.fde, file: true },
   { label: "GitHub", href: person.github, external: true },
   { label: "LinkedIn", href: person.linkedin, external: true },
 ];

@@ -38,6 +38,7 @@ const resumes = [
   "Mriganka-Mondal-Resume.pdf",
   "Mriganka-Mondal-Resume-Backend-SWE.pdf",
   "Mriganka-Mondal-Resume-Applied-AI.pdf",
+  "Mriganka-Mondal-Resume-FDE.pdf",
 ];
 for (const name of resumes) {
   try {

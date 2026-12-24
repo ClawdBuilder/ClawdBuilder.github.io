@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /**
- * One-shot reveals on the home page. Start states are set here, inside the
+ * One-shot reveals on the home page. Start states live strictly inside the
  * no-preference query, so reduced motion and no-JS always see the final page.
  */
 export function HomeMotion() {
@@ -50,9 +50,9 @@ export function HomeMotion() {
         }
       }
 
-      const cards = gsap.utils.toArray<HTMLElement>(".xp-card, .stack-card");
+      const cards = gsap.utils.toArray<HTMLElement>(".xp-card, .companion-card, .stack-card");
       if (cards.length) {
-        gsap.set(cards, { y: 28, opacity: 0 });
+        gsap.set(cards, { y: 24, opacity: 0 });
         ScrollTrigger.batch(cards, {
           start: "top 92%",
           once: true,
@@ -60,38 +60,17 @@ export function HomeMotion() {
             gsap.to(batch, {
               y: 0,
               opacity: 1,
-              duration: 0.8,
+              duration: 0.75,
               ease: "expo.out",
-              stagger: 0.1,
+              stagger: 0.09,
               overwrite: true,
             }),
         });
       }
     });
 
-    const impact = document.getElementById("impact");
-    let visible = true;
-    const syncOffscreen = () => {
-      if (!impact) return;
-      impact.dataset.offscreen = !visible || document.hidden ? "true" : "false";
-    };
-    let io: IntersectionObserver | null = null;
-    if (impact && "IntersectionObserver" in window) {
-      io = new IntersectionObserver(
-        (entries) => {
-          visible = entries.some((e) => e.isIntersecting);
-          syncOffscreen();
-        },
-        { rootMargin: "120px 0px" },
-      );
-      io.observe(impact);
-    }
-    document.addEventListener("visibilitychange", syncOffscreen);
-
     return () => {
       mm.revert();
-      io?.disconnect();
-      document.removeEventListener("visibilitychange", syncOffscreen);
     };
   }, []);
   return null;
