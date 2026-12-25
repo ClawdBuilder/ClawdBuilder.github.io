@@ -2,14 +2,14 @@
 
 Portfolio copy, interactive demos and publishing notes reviewed on 24 December 2026.
 
-The site presents Mriganka’s open-source developer & AI safety tools (`jig-next`, `muster`, `herdr-wheelhouse`, `jig-bedrock`) alongside his production backend work at Noduco Software (client: Vonage). Every metric traces to `resume/resume.json` or a public ClawdBuilder repository.
+The site presents Mriganka’s open-source developer & AI safety tools (`jig-next`, `muster`, `herdr-wheelhouse`, `jig-bedrock`) alongside his production backend work at Noduco Software (client: Vonage). Every metric traces to `resume/resume.json` or a public bymriganka repository.
 
 ## Sources
 
 - Experience, dates and metrics: `resume/resume.json` in the parent workspace, checked against the private evidence folder. Evidence is confidential and is never quoted, linked or published here.
-- Jig Workbench: public repositories `jig-next`, `jig-bedrock` and `jig` under `github.com/ClawdBuilder`. (`jig-herdr` is retired.)
-- [Muster](https://github.com/ClawdBuilder/muster) covers CLI tool ownership and agent skills (v0.5.0). The interactive TUI + CLI + Skills playground runs entirely in the browser with fictional package versions and files.
-- [Wheelhouse](https://github.com/ClawdBuilder/herdr-wheelhouse) covers the Windows-first Herdr layout, custom Git/PR/PDF/Usage panels and measured command/latency reductions.
+- Jig Workbench: public repositories `jig-next`, `jig-bedrock` and `jig` under `github.com/bymriganka`. (`jig-herdr` is retired.)
+- [Muster](https://github.com/bymriganka/muster) covers CLI tool ownership and agent skills (v0.5.0). The interactive TUI + CLI + Skills playground runs entirely in the browser with fictional package versions and files.
+- [Wheelhouse](https://github.com/bymriganka/herdr-wheelhouse) covers the Windows-first Herdr layout, custom Git/PR/PDF/Usage panels and measured command/latency reductions.
 - Client work (Operator Connect event workflows, Zuora thread-permit leases, catalog scale & P1 latency, Bedrock agent evals): no public source. Diagrams are simplified and internal step names are deliberately omitted.
 - Portrait: `public/image/profile.JPG`.
 - Fonts: Bricolage Grotesque and JetBrains Mono via `next/font/google`, self-hosted at build time.

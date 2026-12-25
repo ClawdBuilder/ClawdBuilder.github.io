@@ -244,7 +244,7 @@ export default function Home() {
               Open-source tools <span className="tone">you can try right now.</span>
             </h3>
             <p className="systems-group-sub">
-              Public MIT repositories under ClawdBuilder — test Jig’s passkey diff gate or run commands in Muster’s interactive sandbox below.
+              Public MIT repositories under bymriganka — test Jig’s passkey diff gate or run commands in Muster’s interactive sandbox below.
             </p>
           </div>
           <StackedFolders>

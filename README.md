@@ -55,6 +55,6 @@ See [content notes](docs/CONTENT.md) for sources and editing rules.
 
 ## Publishing
 
-The output is the `out/` directory, served from the domain root. Set `SITE_URL` to the public origin **before building** so the sitemap and social metadata are correct. The default is `https://clawdbuilder.github.io`. Root-relative URLs assume hosting at `/`.
+The output is the `out/` directory, served from the domain root. Set `SITE_URL` to the public origin **before building** so the sitemap and social metadata are correct. The default is `https://bymriganka.github.io`. Root-relative URLs assume hosting at `/`.
 
 The CI workflow validates changes. The separate [Pages workflow](.github/workflows/deploy.yml) runs the checks and deploys the static export on pushes to `main` or a manual run. Preview changes locally before merging.

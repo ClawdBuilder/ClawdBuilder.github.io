@@ -1,5 +1,5 @@
 // Single source of truth for every word on the site.
-// Every claim traces to resume/resume.json or a public ClawdBuilder repository.
+// Every claim traces to resume/resume.json or a public bymriganka repository.
 // Run: node ../scout/claims-check.mjs src/lib/content.ts
 
 export type RoleTrack = "all" | "backend" | "ai" | "fde";
@@ -12,11 +12,11 @@ export const person = {
     "mailto:mriganka.mondal.dev@gmail.com?subject=Engineering%20Role%20%E2%80%94%20Mriganka%20Mondal",
   phone: "+91 75969 43998",
   phoneHref: "tel:+917596943998",
-  github: "https://github.com/ClawdBuilder",
-  githubLabel: "github.com/ClawdBuilder",
+  github: "https://github.com/bymriganka",
+  githubLabel: "github.com/bymriganka",
   githubReposLine: "jig-next · muster · herdr-wheelhouse · jig-bedrock",
-  linkedin: "https://www.linkedin.com/in/dev-mriganka/",
-  linkedinLabel: "linkedin.com/in/dev-mriganka",
+  linkedin: "https://www.linkedin.com/in/bymriganka/",
+  linkedinLabel: "linkedin.com/in/bymriganka",
   location: "Kolkata, India",
   availability: "Open to relocation & remote",
   employer: "Noduco Software (Client: Vonage) · Feb 2023 – Present",
@@ -59,7 +59,7 @@ export const site = {
   title: "Mriganka Mondal — Backend Distributed Systems & Applied AI",
   description:
     "Software engineer with nearly four years building reliable Java/Spring Boot microservices for Vonage, plus open-source tools like Jig Workbench (safe tool access for coding agents) and Muster (CLI and agent-skill manager).",
-  defaultOrigin: "https://clawdbuilder.github.io",
+  defaultOrigin: "https://bymriganka.github.io",
 };
 
 export const hero = {
@@ -181,17 +181,17 @@ export const systems: CaseStudy[] = [
     links: [
       {
         label: "jig-next (Jig Workbench)",
-        href: "https://github.com/ClawdBuilder/jig-next",
+        href: "https://github.com/bymriganka/jig-next",
         note: "Multi-agent policy engine, MCP gateway, connectors and local ticket review UI.",
       },
       {
         label: "jig-bedrock",
-        href: "https://github.com/ClawdBuilder/jig-bedrock",
+        href: "https://github.com/bymriganka/jig-bedrock",
         note: "AWS Bedrock provider for Pi: preserves prompt cache after tool loads (275 vs. 34,463 tokens), repairs expired SSO and tracks spend.",
       },
       {
         label: "jig (v1 for Pi)",
-        href: "https://github.com/ClawdBuilder/jig",
+        href: "https://github.com/bymriganka/jig",
         note: "The original 15-plugin safety layer for Pi that evolved into Jig Workbench.",
       },
     ],
@@ -269,12 +269,12 @@ export const systems: CaseStudy[] = [
     links: [
       {
         label: "Muster on GitHub",
-        href: "https://github.com/ClawdBuilder/muster",
+        href: "https://github.com/bymriganka/muster",
         note: "Rust source, one-line Windows/Linux installers and release checksums.",
       },
       {
         label: "Skill sharing in v0.5.0",
-        href: "https://github.com/ClawdBuilder/muster/releases/tag/v0.5.0",
+        href: "https://github.com/bymriganka/muster/releases/tag/v0.5.0",
         note: "Whole-folder skill comparison, centralization layouts and journaled undo.",
       },
     ],
@@ -575,7 +575,7 @@ export const systems: CaseStudy[] = [
     links: [
       {
         label: "jig-bedrock on GitHub",
-        href: "https://github.com/ClawdBuilder/jig-bedrock",
+        href: "https://github.com/bymriganka/jig-bedrock",
         note: "Open-source Bedrock provider for Pi: kept prompt cache intact after tool load (275 vs. 34,463 tokens written; $0.0051 vs. $0.0099 measured on AWS), auto-renews expired SSO and tracks session budget.",
       },
     ],
@@ -605,7 +605,7 @@ export const companionTools: CompanionTool[] = [
     headline: "Follow multiple coding agents, review diffs and track CI checks from one window.",
     summary:
       "A Windows-first layout and custom Git, PR & CI, PDF and Usage panels built for the Herdr desktop terminal. Hidden panels stop polling completely, sidebar git storms drop to zero, and batched GitHub CLI calls list PR checks faster.",
-    href: "https://github.com/ClawdBuilder/herdr-wheelhouse",
+    href: "https://github.com/bymriganka/herdr-wheelhouse",
     cta: "Explore herdr-wheelhouse",
     stack: ["TypeScript", "Windows", "Git", "GitHub CLI", "Herdr Desktop"],
     metrics: [
@@ -621,7 +621,7 @@ export const companionTools: CompanionTool[] = [
     headline: "Keep Claude’s prompt cache alive across tool loads and repair expired AWS SSO.",
     summary:
       "An AWS Bedrock provider plugin for the Pi coding agent. Discovers Claude and tagged application inference profiles, auto-renews expired AWS SSO sign-ins without losing the request, preserves the prompt cache when tools load, and renders a live budget footer.",
-    href: "https://github.com/ClawdBuilder/jig-bedrock",
+    href: "https://github.com/bymriganka/jig-bedrock",
     cta: "Explore jig-bedrock",
     stack: ["TypeScript", "AWS Bedrock", "Claude", "AWS SSO", "Prompt Caching"],
     metrics: [
@@ -659,7 +659,7 @@ export const proofRows: ProofRow[][] = [
     {
       year: "2026",
       system: "Muster CLI & TUI (v0.5.0)",
-      detail: "Open source · ClawdBuilder/muster",
+      detail: "Open source · bymriganka/muster",
       stack: "Rust, Ratatui, Windows, Linux, WSL",
       outcome: "7+ managers inventoried · 0 untrusted runs · Reversible skill sync",
       roles: ["ai", "backend"],
@@ -668,7 +668,7 @@ export const proofRows: ProofRow[][] = [
     {
       year: "2026",
       system: "Wheelhouse for Herdr",
-      detail: "Open source · ClawdBuilder/herdr-wheelhouse",
+      detail: "Open source · bymriganka/herdr-wheelhouse",
       stack: "TypeScript, Windows, Git, GitHub CLI",
       outcome: "196→0 & 45→0 idle Git calls · 2.78 s → 1.77 s PR listing",
       roles: ["ai", "fde"],
