@@ -7,9 +7,9 @@ export type RoleTrack = "all" | "backend" | "ai" | "fde";
 export const person = {
   name: "Mriganka Mondal",
   role: "Software Engineer",
-  email: "mrigankamondal10@gmail.com",
+  email: "mriganka.mondal.dev@gmail.com",
   mailto:
-    "mailto:mrigankamondal10@gmail.com?subject=Engineering%20Role%20%E2%80%94%20Mriganka%20Mondal",
+    "mailto:mriganka.mondal.dev@gmail.com?subject=Engineering%20Role%20%E2%80%94%20Mriganka%20Mondal",
   phone: "+91 75969 43998",
   phoneHref: "tel:+917596943998",
   github: "https://github.com/ClawdBuilder",
